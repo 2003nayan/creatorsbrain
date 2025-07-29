@@ -5,89 +5,75 @@ import { FeatureFlag, featureFlagEvents } from "@/features/flags";
 import { getConvexClient } from "@/lib/convex";
 import { client } from "@/lib/schematic";
 import { currentUser } from "@clerk/nextjs/server";
-import OpenAI from "openai";
 
-const IMAGE_SIZE = "1792x1024" as const;
+import Replicate from "replicate";
+
+const IMAGE_SIZE = { width: 1792, height: 1024 };
 const convexClient = getConvexClient();
 
 export const dalleImageGeneration = async (prompt: string, videoId: string) => {
   const user = await currentUser();
-
-  if (!user?.id) {
-    throw new Error("User not found");
-  }
-
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  });
-
-  if (!prompt) {
-    throw new Error("Failed to generate image prompt");
-  }
+  if (!user?.id) throw new Error("User not found");
+  if (!prompt) throw new Error("Invalid prompt");
 
   console.log("🎨 Generating image with prompt:", prompt);
 
-  // Generate the image using DALL-E
-  const imageResponse = await openai.images.generate({
-    model: "dall-e-3",
-    prompt: prompt,
-    n: 1,
-    size: IMAGE_SIZE,
-    quality: "standard",
-    style: "vivid",
+  // Initialize Replicate
+  const replicate = new Replicate({
+    auth: process.env.REPLICATE_API_TOKEN!,
   });
 
-  const imageUrl = imageResponse.data[0]?.url;
+  // Generate image with SDXL
+  const output = await replicate.run(
+    "stability-ai/sdxl:7762fd07cf82c948538e41f63f77d685e02b063e37e496e96eefd46c929f9bdc",
+    {
+      input: {
+        width: IMAGE_SIZE.width,
+        height: IMAGE_SIZE.height,
+        prompt: prompt,
+        refine: "expert_ensemble_refiner",
+        apply_watermark: false,
+        num_inference_steps: 25,
+      },
+    }
+  );
 
-  if (!imageUrl) {
-    throw new Error("Failed to generate image");
-  }
+  const imageUrl = Array.isArray(output) ? output[0] : null;
+  if (!imageUrl) throw new Error("Failed to generate image");
 
-  // Step 1: Get a short-lived upload URL for Convex
-  console.log("📤 Getting upload URL...");
+  // Get a short-lived upload URL
   const postUrl = await convexClient.mutation(api.images.generateUploadUrl);
-  console.log("✅ Got upload URL");
 
-  // Step 2: Download the image from the URL
-  console.log("⬇️ Downloading image from OpenAI...");
+  // Download image from Replicate
+  console.log("⬇️ Downloading image from Replicate...");
   const image: Blob = await fetch(imageUrl).then((res) => res.blob());
-  console.log("✅ Downloaded image successfully");
 
-  // Step 3: Upload the image to the convex storage bucket
-  console.log("📁 Uploading image to storage...");
+  // Upload to storage bucket
   const result = await fetch(postUrl, {
     method: "POST",
-    headers: { "Content-Type": image!.type },
+    headers: { "Content-Type": image.type },
     body: image,
   });
 
   const { storageId } = await result.json();
-  console.log("✅ Uploaded image to storage with ID:", storageId);
 
-  // Step 4: Save the newly allocated storage id to the database
-  console.log("💾 Saving image reference to database...");
+  // Save reference in DB
   await convexClient.mutation(api.images.storeImage, {
-    storageId: storageId,
+    storageId,
     videoId,
     userId: user.id,
   });
-  console.log("✅ Saved image reference to database");
 
-  // get serve image url
   const dbImageUrl = await convexClient.query(api.images.getImage, {
     videoId,
     userId: user.id,
   });
 
-  // Track the image generation event
+  // Track analytics
   await client.track({
     event: featureFlagEvents[FeatureFlag.IMAGE_GENERATION].event,
-    company: {
-      id: user.id,
-    },
-    user: {
-      id: user.id,
-    },
+    company: { id: user.id },
+    user: { id: user.id },
   });
 
   return {

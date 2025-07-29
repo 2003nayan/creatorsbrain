@@ -5,7 +5,7 @@ import OpenAI from "openai";
 import { currentUser } from "@clerk/nextjs/server";
 import { getVideoDetails } from "@/actions/getVideoDetails";
 // import fetchTranscript from "../../tools/fetchTranscript";
-// import { generateImage } from "../../tools/generateImage";
+import { generateImage } from "../../tools/generateImage";
 // import { getVideoIdFromUrl } from "@/lib/getVideoIdFromUrl";
 // import generateTitle from "../../tools/generateTitle";
 

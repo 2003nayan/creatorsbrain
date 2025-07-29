@@ -98,7 +98,7 @@ function AiAgentChat({ videoId }: { videoId: string }) {
         break;
     }
     console.log("Chat Status: ", status);
-  }, [status]); // Shows a toast based on chat status. Uses different icons/text when the AI is thinking, replying, or if an error occurred.
+  }, [status]);
 
   const generateScript = async () => {
     const randomId = Math.random().toString(36).substring(2, 15);
@@ -131,7 +131,7 @@ function AiAgentChat({ videoId }: { videoId: string }) {
       content: "Generate a title for this video",
     };
     append(userMessage);
-  }; // Asks the AI to do specific tasks according to the button clicked.
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -164,9 +164,8 @@ function AiAgentChat({ videoId }: { videoId: string }) {
               className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[85%] ${
-                  m.role === "user" ? "bg-blue-500" : "bg-gray-100"
-                } rounded-2xl px-4 py-3`}
+                className={`max-w-[85%] ${m.role === "user" ? "bg-blue-500" : "bg-gray-100"
+                  } rounded-2xl px-4 py-3`}
               >
                 {/* Handle different possible message structures */}
                 {m.role === "assistant" ? (
@@ -252,8 +251,7 @@ function AiAgentChat({ videoId }: { videoId: string }) {
               className="text-xs xl:text-sm w-full flex items-center justify-center gap-2 py-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={generateScript}
               type="button"
-              // disabled={!isScriptGenerationEnabled}
-              disabled
+              disabled={!isScriptGenerationEnabled}
             >
               <LetterText className="w-4 h-4" />
               {isScriptGenerationEnabled ? (
@@ -267,8 +265,7 @@ function AiAgentChat({ videoId }: { videoId: string }) {
               className="text-xs xl:text-sm w-full flex items-center justify-center gap-2 py-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={generateTitle}
               type="button"
-              // disabled={!isTitleGenerationEnabled}
-              disabled
+              disabled={!isTitleGenerationEnabled}
             >
               <PenIcon className="w-4 h-4" />
               Generate Title

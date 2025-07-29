@@ -109,7 +109,6 @@ export default function Home() {
             Powerful Features for Content Creators
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* features */}
             {features.map((feature, index) => {
               const Icon = feature.icon;
               return (

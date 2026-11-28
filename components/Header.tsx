@@ -1,61 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import AgentPulse from "./AgentPulse";
+import { Clapperboard } from "lucide-react";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { Button } from "./ui/button";
 
-function Header() {
+export default function Header() {
   return (
-    <header className="sticky top-0 left-0 right-0 px-4 md:px-0 bg-white/80 backdrop-blur-sm border-b border-gray-200 z-50">
-      <div className="bg-yellow-100 py-1 px-4 text-center text-md text-yellow-800">
-        🚧 This project is currently under development 🚧
-      </div>
-      <div className="container mx-auto">
-        <div className="flex items-center justify-between h-16">
-          {/* Left */}
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center gap-4">
-              <AgentPulse size="small" color="blue" />
-              <h1 className="text-xl font-semibold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
-                Creator's Brain
-              </h1>
-            </Link>
-          </div>
-
-          {/* Right */}
-          <div className="flex items-center gap-4">
-            <SignedIn>
-              {/* <Link href="/manage-plan">
-                <Button
-                  variant="outline"
-                  className="mr-4 bg-gradient-to-r from-blue-600 to-blue-400 text-transparent bg-clip-text"
-                  
-                >
-                  Manage Plan
-                </Button>
-              </Link> */}
-
-              <div className="p-2 w-10 h-10 flex items-center justify-center rounded-full border bg-blue-100 border-blue-200">
-                <UserButton />
-              </div>
-            </SignedIn>
-
-            <SignedOut>
-              <SignInButton mode="modal">
-                <Button
-                  variant="ghost"
-                  className="bg-gradient-to-r from-blue-600 to-blue-400 text-transparent bg-clip-text"
-                >
-                  Sign In
-                </Button>
-              </SignInButton>
-            </SignedOut>
-          </div>
-        </div>
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#10121a]/95 text-white backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6 sm:px-10">
+        <Link href="/" className="flex items-center gap-2.5 rounded-md font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffc387]">
+          <span className="grid size-8 place-items-center rounded-lg bg-[#ffc387] text-[#211915]">
+            <Clapperboard aria-hidden="true" className="size-4" />
+          </span>
+          CreatorsBrain
+        </Link>
+        <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-7">
+          <Link href="/#tools" className="hidden rounded-md text-sm font-medium text-[#c0c1cd] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffc387] sm:inline">
+            Creator tools
+          </Link>
+          <SignedIn>
+            <UserButton />
+          </SignedIn>
+          <SignedOut>
+            <SignInButton mode="modal">
+              <Button variant="outline" className="h-10 cursor-pointer border-white/20 bg-transparent px-4 text-white hover:bg-white/10 hover:text-white">
+                Sign in
+              </Button>
+            </SignInButton>
+          </SignedOut>
+        </nav>
       </div>
     </header>
   );
 }
-
-export default Header;

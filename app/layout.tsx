@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "CreatorsBrain",
-  description: "Developed by Nayan Katiyara",
+  description: "Analyze YouTube videos, pull transcripts, and generate ideas for your next upload.",
 };
 
 export default function RootLayout({

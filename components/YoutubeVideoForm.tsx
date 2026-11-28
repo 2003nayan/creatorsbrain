@@ -1,52 +1,68 @@
 "use client";
 
+import { useActionState, useRef, useState } from "react";
 import Form from "next/form";
+import { Link2 } from "lucide-react";
 import AnalyseButton from "./AnalyseButton";
 import { analyseYoutubeVideo } from "@/actions/analyseYoutubeVideo";
 
-function YoutubeVideoForm() {
+const exampleUrl = "https://www.youtube.com/watch?v=wUh9jomHZp4";
+
+export default function YoutubeVideoForm() {
+  const [error, formAction, pending] = useActionState(analyseYoutubeVideo, null);
+  const [url, setUrl] = useState("");
+  const [showError, setShowError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   return (
-    <>
-      <div className="flex items-center gap-2 mb-4 bg-gray-50 p-2 rounded-md border max-w-xl mx-auto w-full">
-        <span className="text-sm text-gray-500">Try with: </span>
-        <code className="text-xs sm:text-sm bg-gray-100 py-1 rounded flex-1 overflow-x-auto">
-          https://www.youtube.com/watch?v=wUh9jomHZp4
-        </code>
-        <button
-          onClick={() => {
-            navigator.clipboard.writeText(
-              "https://www.youtube.com/watch?v=wUh9jomHZp4"
-            );
-            const button = document.getElementById("copy-button");
-            if (button) {
-              button.textContent = "Copied!";
-              setTimeout(() => {
-                button.textContent = "Copy";
-              }, 2000);
-            }
-          }}
-          id="copy-button"
-          className="px-3 py-1 text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium text-md"
-        >
-          Copy
-        </button>
-      </div>
-      <div className="w-full max-w-2xl mx-auto">
-        <Form
-          action={analyseYoutubeVideo}
-          className="flex flex-col sm:flex-row gap-2 items-center"
-        >
+    <Form
+      action={formAction}
+      className="mx-auto mt-8 max-w-xl rounded-2xl bg-[#10121a] p-3 text-left text-white sm:p-4"
+      onSubmit={() => setShowError(true)}
+    >
+      <label htmlFor="video-url" className="mb-2 ml-1 block text-sm font-medium">
+        YouTube video link
+      </label>
+      <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-[#202330] p-2 focus-within:border-[#ffc387] sm:flex-row">
+        <div className="flex min-w-0 flex-1 items-center gap-3 px-2">
+          <Link2 aria-hidden="true" className="size-5 shrink-0 text-[#a6a8b8]" />
           <input
+            ref={inputRef}
+            id="video-url"
             name="url"
             type="text"
-            placeholder="Enter YouTube URL"
-            className="flex-1 w-full px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+            inputMode="url"
+            autoComplete="url"
+            required
+            readOnly={pending}
+            value={url}
+            onChange={(event) => {
+              setUrl(event.target.value);
+              setShowError(false);
+            }}
+            aria-invalid={showError && !!error}
+            aria-describedby={showError && error ? "video-url-error" : undefined}
+            placeholder="Paste a YouTube link"
+            className="min-w-0 flex-1 bg-transparent py-3 text-white outline-none placeholder:text-[#a6a8b8]"
           />
-          <AnalyseButton />
-        </Form>
+        </div>
+        <AnalyseButton />
       </div>
-    </>
+      <p id="video-url-error" role="alert" className={showError && error ? "mt-2 text-sm text-[#ffafac]" : "sr-only"}>
+        {showError && !pending ? error : null}
+      </p>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => {
+          setUrl(exampleUrl);
+          setShowError(false);
+          inputRef.current?.focus();
+        }}
+        className="ml-1 mt-1 min-h-11 cursor-pointer rounded-md text-sm font-semibold text-[#ffc387] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffc387] disabled:opacity-60"
+      >
+        Try an example
+      </button>
+    </Form>
   );
 }
-
-export default YoutubeVideoForm;
